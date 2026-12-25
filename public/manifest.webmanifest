@@ -1,0 +1,19 @@
+{
+  "name": "2K27 — Personal Life Archive",
+  "short_name": "2K27",
+  "description": "Private, local-first personal life-tracking, organization, and reflection PWA.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
