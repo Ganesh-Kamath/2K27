@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/app/providers/ToastProvider';
 import { AppShell } from '@/app/layout/AppShell';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LoadingState } from '@/components/ui';
+import { startAutoSync } from '@/services/syncService';
 
 const HomePage = lazy(() => import('@/modules/home/HomePage').then((m) => ({ default: m.HomePage })));
 const DailyLifePage = lazy(() =>
@@ -56,6 +57,10 @@ export function AppRoutes() {
 }
 
 export function App() {
+  useEffect(() => {
+    return startAutoSync();
+  }, []);
+
   return (
     <ThemeProvider>
       <ToastProvider>

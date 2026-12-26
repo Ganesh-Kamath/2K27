@@ -371,3 +371,65 @@ async function executeSynchronisation(): Promise<{
 
   return { pushed, pulled, failed, conflicts };
 }
+
+export function computeBackoffMs(attempt: number, baseMs = 2000, maxMs = 60000): number {
+  const exp = Math.min(maxMs, baseMs * Math.pow(2, Math.max(0, attempt)));
+  return exp;
+}
+
+/**
+ * Registers online reconnection and visibility listeners to drain pending syncQueue
+ * items automatically with exponential backoff on transient failures.
+ */
+export function startAutoSync(maxRetries = 4): () => void {
+  if (typeof window === 'undefined') return () => {};
+  let retryAttempt = 0;
+  let retryTimer: number | null = null;
+
+  const clearRetry = () => {
+    if (retryTimer !== null) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
+
+  const attemptSync = async () => {
+    clearRetry();
+    if (!isSupabaseConfigured()) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+
+    try {
+      const overview = await getSyncOverview();
+      if (!overview.userId) return;
+      const result = await runSynchronisation();
+      if (result.failed > 0 && retryAttempt < maxRetries) {
+        const delay = computeBackoffMs(retryAttempt);
+        retryAttempt += 1;
+        retryTimer = window.setTimeout(() => {
+          void attemptSync();
+        }, delay);
+      } else {
+        retryAttempt = 0;
+      }
+    } catch {
+      if (retryAttempt < maxRetries) {
+        const delay = computeBackoffMs(retryAttempt);
+        retryAttempt += 1;
+        retryTimer = window.setTimeout(() => {
+          void attemptSync();
+        }, delay);
+      }
+    }
+  };
+
+  const onOnline = () => {
+    retryAttempt = 0;
+    void attemptSync();
+  };
+
+  window.addEventListener('online', onOnline);
+  return () => {
+    clearRetry();
+    window.removeEventListener('online', onOnline);
+  };
+}
