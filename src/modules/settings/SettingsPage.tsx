@@ -19,8 +19,10 @@ import { estimateStorageUsage } from '@/services/mediaService';
 import {
   getSyncOverview,
   runSynchronisation,
+  sendPasswordReset,
   signInWithEmail,
   signOutAccount,
+  signUpWithEmail,
   type SyncOverview,
 } from '@/services/syncService';
 import {
@@ -79,6 +81,7 @@ export function SettingsPage() {
   const [restoring, setRestoring] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [authLoading, setAuthLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -157,7 +160,7 @@ export function SettingsPage() {
       await refreshDiagnostics();
       showToast({
         title: 'Synchronisation finished',
-        description: `Pushed ${result.pushed} items (${result.failed} failed, ${result.conflicts} conflicts).`,
+        description: `Pushed ${result.pushed}, pulled ${result.pulled} (${result.failed} failed, ${result.conflicts} conflicts).`,
         tone: result.failed > 0 || result.conflicts > 0 ? 'error' : 'success',
       });
     } catch (err) {
@@ -171,18 +174,40 @@ export function SettingsPage() {
     }
   };
 
-  const handleSignIn = async (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) return;
+    if (!email.trim()) return;
+    if (authMode !== 'reset' && !password) return;
     setAuthLoading(true);
     try {
-      await signInWithEmail(email.trim(), password);
-      setPassword('');
-      await refreshDiagnostics();
-      showToast({ title: 'Signed in', tone: 'success' });
+      if (authMode === 'signin') {
+        await signInWithEmail(email.trim(), password);
+        setPassword('');
+        await refreshDiagnostics();
+        showToast({ title: 'Signed in', tone: 'success' });
+      } else if (authMode === 'signup') {
+        const res = await signUpWithEmail(email.trim(), password);
+        setPassword('');
+        await refreshDiagnostics();
+        showToast({
+          title: res.needsEmailConfirmation ? 'Check your email' : 'Account created',
+          description: res.needsEmailConfirmation
+            ? 'Confirm your email address before signing in.'
+            : 'Signed in and ready to synchronise.',
+          tone: 'success',
+        });
+      } else {
+        await sendPasswordReset(email.trim());
+        showToast({
+          title: 'Reset link sent',
+          description: 'Check your inbox for password reset instructions.',
+          tone: 'info',
+        });
+        setAuthMode('signin');
+      }
     } catch (err) {
       showToast({
-        title: 'Sign-in failed',
+        title: authMode === 'signup' ? 'Registration failed' : authMode === 'reset' ? 'Reset failed' : 'Sign-in failed',
         description: err instanceof Error ? err.message : 'Check credentials.',
         tone: 'error',
       });
@@ -400,33 +425,65 @@ export function SettingsPage() {
                   </div>
                 </div>
               ) : (
-                <form
-                  onSubmit={handleSignIn}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                    gap: 'var(--space-3)',
-                    alignItems: 'end',
-                  }}
-                >
-                  <Input
-                    label="Account Email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                  <Input
-                    label="Password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <Button type="submit" variant="primary" loading={authLoading}>
-                    Sign In for Cloud Sync
-                  </Button>
-                </form>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <Button
+                      size="sm"
+                      variant={authMode === 'signin' ? 'primary' : 'secondary'}
+                      onClick={() => setAuthMode('signin')}
+                    >
+                      Sign In
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={authMode === 'signup' ? 'primary' : 'secondary'}
+                      onClick={() => setAuthMode('signup')}
+                    >
+                      Create Account
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={authMode === 'reset' ? 'primary' : 'secondary'}
+                      onClick={() => setAuthMode('reset')}
+                    >
+                      Reset Password
+                    </Button>
+                  </div>
+                  <form
+                    onSubmit={handleAuthSubmit}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                      gap: 'var(--space-3)',
+                      alignItems: 'end',
+                    }}
+                  >
+                    <Input
+                      label="Account Email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                    {authMode !== 'reset' ? (
+                      <Input
+                        label="Password"
+                        type="password"
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
+                    ) : null}
+                    <Button type="submit" variant="primary" loading={authLoading}>
+                      {authMode === 'signup'
+                        ? 'Create Account'
+                        : authMode === 'reset'
+                          ? 'Send Reset Link'
+                          : 'Sign In for Cloud Sync'}
+                    </Button>
+                  </form>
+                </div>
               )}
             </div>
           ) : (

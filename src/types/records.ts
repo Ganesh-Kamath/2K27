@@ -22,6 +22,7 @@ export type ModuleName =
 
 export interface BaseRecord {
   id: string;
+  userId?: string;
   date: string; // YYYY-MM-DD
   year: number;
   createdAt: string; // ISO UTC
@@ -312,6 +313,7 @@ export type SyncOperation = 'upsert' | 'delete';
 
 export interface SyncQueueItem {
   id: string;
+  userId?: string;
   table: string;
   recordId: string;
   operation: SyncOperation;
