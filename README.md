@@ -40,6 +40,10 @@ VITE_SUPABASE_ANON_KEY=
 
 When omitted, 2K27 runs 100% local-first in IndexedDB.
 
+### Supabase Database & Storage Setup
+
+Apply the SQL migration in [`supabase/migrations/001_init_2k27_cloud.sql`](supabase/migrations/001_init_2k27_cloud.sql) in your Supabase SQL Editor to provision the `user_records` table, Row-Level Security (RLS) policies, and the private `user-media` Storage bucket. See [`docs/CLOUD_ARCHITECTURE.md`](docs/CLOUD_ARCHITECTURE.md) for sync and conflict-resolution details.
+
 ## Netlify Deployment
 
-`netlify.toml` is pre-configured with `command = "npm run build"`, `publish = "dist"`, and SPA fallback redirects (`/* -> /index.html 200`).
+`netlify.toml` is pre-configured with `command = "npm run build"`, `publish = "dist"`, `no-cache` headers for `/sw.js` and `/manifest.webmanifest`, and SPA fallback redirects (`/* -> /index.html 200`).
