@@ -113,3 +113,18 @@ export function addDaysToIsoDate(isoDate: string, days: number): string {
   dateObj.setDate(dateObj.getDate() + days);
   return todayIsoDate(dateObj);
 }
+
+/**
+ * Adds calendar months to a YYYY-MM-DD date, clamping to the target month's
+ * last day when the source day exceeds it (e.g., Jan 31 + 1 month -> Feb 28).
+ */
+export function addMonthsToIsoDate(isoDate: string, months: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const totalMonths = y * 12 + (m - 1) + months;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = ((totalMonths % 12) + 12) % 12;
+  const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const clampedDay = Math.min(d, lastDay);
+  return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+}

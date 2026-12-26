@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { Button, Card, CardHeader, DateInput, EmptyState } from '@/components/ui';
@@ -164,7 +164,17 @@ export function TimelinePage() {
           <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
             {dayData.checkIns.length > 0 ? (
               <Card>
-                <CardHeader title="Check-ins" />
+                <CardHeader
+                  title="Check-ins"
+                  action={
+                    <Link
+                      to={`/daily-life?tab=check-ins&date=${selectedDate}`}
+                      style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-gold)' }}
+                    >
+                      Open Check-ins →
+                    </Link>
+                  }
+                />
                 <div style={{ display: 'grid', gap: 10 }}>
                   {dayData.checkIns.map((c) => (
                     <div key={c.id} style={{ fontSize: 'var(--text-sm)' }}>
@@ -182,7 +192,17 @@ export function TimelinePage() {
 
             {dayData.memories.length > 0 ? (
               <Card>
-                <CardHeader title="Moments" />
+                <CardHeader
+                  title="Moments"
+                  action={
+                    <Link
+                      to="/moments"
+                      style={{ fontSize: 'var(--text-xs)', color: 'var(--accent-gold)' }}
+                    >
+                      Open Moments →
+                    </Link>
+                  }
+                />
                 <div style={{ display: 'grid', gap: 12 }}>
                   {dayData.memories.map((m) => (
                     <div key={m.id}>
@@ -205,7 +225,26 @@ export function TimelinePage() {
 
             {(dayData.activities.length > 0 || dayData.workouts.length > 0 || dayData.sleepRecords.length > 0) ? (
               <Card>
-                <CardHeader title="Activities, Fitness & Sleep" />
+                <CardHeader
+                  title="Activities, Fitness & Sleep"
+                  action={
+                    <div style={{ display: 'flex', gap: 10, fontSize: 'var(--text-xs)' }}>
+                      {dayData.activities.length > 0 ? (
+                        <Link
+                          to={`/daily-life?tab=activities&date=${selectedDate}`}
+                          style={{ color: 'var(--accent-gold)' }}
+                        >
+                          Activities →
+                        </Link>
+                      ) : null}
+                      {(dayData.workouts.length > 0 || dayData.sleepRecords.length > 0) ? (
+                        <Link to="/fitness" style={{ color: 'var(--accent-gold)' }}>
+                          Fitness →
+                        </Link>
+                      ) : null}
+                    </div>
+                  }
+                />
                 <div style={{ display: 'grid', gap: 6, fontSize: 'var(--text-sm)' }}>
                   {dayData.activities.map((a) => (
                     <div key={a.id}>
@@ -232,7 +271,31 @@ export function TimelinePage() {
 
             {(dayData.tasks.length > 0 || dayData.habitCompletions.length > 0 || dayData.placeVisits.length > 0 || dayData.financeTransactions.length > 0) ? (
               <Card>
-                <CardHeader title="Tasks, Habits, Places & Finance" />
+                <CardHeader
+                  title="Tasks, Habits, Places & Finance"
+                  action={
+                    <div style={{ display: 'flex', gap: 10, fontSize: 'var(--text-xs)' }}>
+                      {(dayData.tasks.length > 0 || dayData.habitCompletions.length > 0) ? (
+                        <Link
+                          to={`/daily-life?tab=tasks&date=${selectedDate}`}
+                          style={{ color: 'var(--accent-gold)' }}
+                        >
+                          Daily Life →
+                        </Link>
+                      ) : null}
+                      {dayData.placeVisits.length > 0 ? (
+                        <Link to="/places" style={{ color: 'var(--accent-gold)' }}>
+                          Places →
+                        </Link>
+                      ) : null}
+                      {dayData.financeTransactions.length > 0 ? (
+                        <Link to="/finance?tab=transactions" style={{ color: 'var(--accent-gold)' }}>
+                          Finance →
+                        </Link>
+                      ) : null}
+                    </div>
+                  }
+                />
                 <div style={{ display: 'grid', gap: 6, fontSize: 'var(--text-sm)' }}>
                   {dayData.tasks.map((t) => (
                     <div key={t.id}>

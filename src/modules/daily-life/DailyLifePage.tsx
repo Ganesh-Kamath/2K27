@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
 import { Button, DateInput } from '@/components/ui';
@@ -19,7 +19,14 @@ export function DailyLifePage() {
       ? rawTab
       : 'check-ins';
 
-  const [selectedDate, setSelectedDate] = useState(searchParams.get('date') ?? todayIsoDate());
+  const paramDate = searchParams.get('date');
+  const [selectedDate, setSelectedDate] = useState(paramDate ?? todayIsoDate());
+
+  useEffect(() => {
+    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) {
+      setSelectedDate(paramDate);
+    }
+  }, [paramDate]);
 
   return (
     <>

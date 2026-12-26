@@ -14,7 +14,14 @@ import {
 } from '@/components/ui';
 import { createRecord, listActiveRecords, softDeleteRecord, updateRecord } from '@/db/repository';
 import type { TaskPriority, TaskRecord, TaskRecurrence, TaskSubtask } from '@/types/records';
-import { addDaysToIsoDate, formatDisplayDate, generateId, nowIsoUtc, todayIsoDate } from '@/utils/date';
+import {
+  addDaysToIsoDate,
+  addMonthsToIsoDate,
+  formatDisplayDate,
+  generateId,
+  nowIsoUtc,
+  todayIsoDate,
+} from '@/utils/date';
 import { useToast } from '@/app/providers/ToastProvider';
 
 type TaskView = 'today' | 'upcoming' | 'overdue' | 'completed';
@@ -22,7 +29,7 @@ type TaskView = 'today' | 'upcoming' | 'overdue' | 'completed';
 function nextRecurringDate(currentDue: string, recurrence: TaskRecurrence): string {
   if (recurrence === 'daily') return addDaysToIsoDate(currentDue, 1);
   if (recurrence === 'weekly') return addDaysToIsoDate(currentDue, 7);
-  if (recurrence === 'monthly') return addDaysToIsoDate(currentDue, 30);
+  if (recurrence === 'monthly') return addMonthsToIsoDate(currentDue, 1);
   return currentDue;
 }
 

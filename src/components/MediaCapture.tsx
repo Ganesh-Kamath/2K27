@@ -57,6 +57,16 @@ export function MediaCapture({
       for (let i = 0; i < files.length; i += 1) {
         const file = files.item(i);
         if (!file) continue;
+        if (file.size === 0) {
+          throw new Error(`"${file.name}" is empty (0 bytes) and cannot be saved.`);
+        }
+        if (
+          file.type &&
+          !file.type.startsWith('image/') &&
+          !file.type.startsWith('video/')
+        ) {
+          throw new Error(`Unsupported file type "${file.type}" for "${file.name}".`);
+        }
         const asset = await saveMediaAsset({
           file,
           date,

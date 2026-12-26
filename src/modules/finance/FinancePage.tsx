@@ -86,6 +86,8 @@ export function FinancePage() {
   const [accName, setAccName] = useState('');
   const [accType, setAccType] = useState<AccountType>('checking');
   const [accOpening, setAccOpening] = useState('0');
+  const [accCurrency, setAccCurrency] = useState('INR');
+  const [savingTx, setSavingTx] = useState(false);
 
   // Recurring editor
   const [recOpen, setRecOpen] = useState(false);
@@ -183,39 +185,54 @@ export function FinancePage() {
 
   const handleSaveTx = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingTx) return;
     const amount = Number.parseFloat(txAmount);
     if (!Number.isFinite(amount) || amount <= 0 || !txAccountId) return;
 
-    const resolvedCategory =
-      txType === 'transfer'
-        ? 'Transfer'
-        : txCategory === 'Other' && txCustomCategory.trim()
-          ? txCustomCategory.trim()
-          : txCategory;
-
-    const payload = {
-      date: txDate,
-      type: txType,
-      amount: Number(amount.toFixed(2)),
-      category: resolvedCategory,
-      subcategory: txSubcategory.trim() || undefined,
-      accountId: txAccountId,
-      toAccountId: txType === 'transfer' ? txToAccountId : undefined,
-      paymentMethod: txPaymentMethod.trim() || undefined,
-      merchantOrSource: txMerchant.trim() || undefined,
-      description: txDescription.trim() || resolvedCategory,
-      notes: txNotes.trim() || undefined,
-    };
-
-    if (editingTx) {
-      await updateRecord<FinanceTransactionRecord>('financeTransactions', editingTx.id, payload);
-      showToast({ title: 'Transaction updated', tone: 'success' });
-    } else {
-      await createRecord<FinanceTransactionRecord>('financeTransactions', payload);
-      showToast({ title: 'Transaction recorded', tone: 'success' });
+    if (txType === 'transfer' && txAccountId === txToAccountId) {
+      showToast({
+        title: 'Invalid transfer',
+        description: 'Source and destination accounts must be different.',
+        tone: 'error',
+      });
+      return;
     }
-    setTxOpen(false);
-    await loadFinance();
+
+    setSavingTx(true);
+    try {
+      const resolvedCategory =
+        txType === 'transfer'
+          ? 'Transfer'
+          : txCategory === 'Other' && txCustomCategory.trim()
+            ? txCustomCategory.trim()
+            : txCategory;
+
+      const payload = {
+        date: txDate,
+        type: txType,
+        amount: Number(amount.toFixed(2)),
+        category: resolvedCategory,
+        subcategory: txSubcategory.trim() || undefined,
+        accountId: txAccountId,
+        toAccountId: txType === 'transfer' ? txToAccountId : undefined,
+        paymentMethod: txPaymentMethod.trim() || undefined,
+        merchantOrSource: txMerchant.trim() || undefined,
+        description: txDescription.trim() || resolvedCategory,
+        notes: txNotes.trim() || undefined,
+      };
+
+      if (editingTx) {
+        await updateRecord<FinanceTransactionRecord>('financeTransactions', editingTx.id, payload);
+        showToast({ title: 'Transaction updated', tone: 'success' });
+      } else {
+        await createRecord<FinanceTransactionRecord>('financeTransactions', payload);
+        showToast({ title: 'Transaction recorded', tone: 'success' });
+      }
+      setTxOpen(false);
+      await loadFinance();
+    } finally {
+      setSavingTx(false);
+    }
   };
 
   const handleDeleteTx = async () => {
@@ -235,7 +252,7 @@ export function FinancePage() {
       type: accType,
       openingBalance: Number.parseFloat(accOpening) || 0,
       isPrimary: false,
-      currency: 'INR',
+      currency: accCurrency || 'INR',
     });
     setAccOpen(false);
     setAccName('');
@@ -665,7 +682,7 @@ export function FinancePage() {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
             <Button variant="ghost" onClick={() => setTxOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary">Save Transaction</Button>
+            <Button type="submit" variant="primary" loading={savingTx}>Save Transaction</Button>
           </div>
         </form>
       </Dialog>
@@ -685,7 +702,23 @@ export function FinancePage() {
               { value: 'other', label: 'Other' },
             ]}
           />
-          <Input label="Opening Balance" type="number" step="0.01" value={accOpening} onChange={(e) => setAccOpening(e.target.value)} />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
+            <Input label="Opening Balance" type="number" step="0.01" value={accOpening} onChange={(e) => setAccOpening(e.target.value)} />
+            <Select
+              label="Currency"
+              value={accCurrency}
+              onChange={(e) => setAccCurrency(e.target.value)}
+              options={[
+                { value: 'INR', label: 'INR (₹)' },
+                { value: 'USD', label: 'USD ($)' },
+                { value: 'EUR', label: 'EUR (€)' },
+                { value: 'GBP', label: 'GBP (£)' },
+                { value: 'JPY', label: 'JPY (¥)' },
+                { value: 'CAD', label: 'CAD ($)' },
+                { value: 'AUD', label: 'AUD ($)' },
+              ]}
+            />
+          </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
             <Button variant="ghost" onClick={() => setAccOpen(false)}>Cancel</Button>
             <Button type="submit" variant="primary">Create Account</Button>

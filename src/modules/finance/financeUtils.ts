@@ -3,7 +3,7 @@ import type {
   FinanceTransactionRecord,
   RecurringFrequency,
 } from '@/types/records';
-import { addDaysToIsoDate } from '@/utils/date';
+import { addDaysToIsoDate, addMonthsToIsoDate } from '@/utils/date';
 
 export function computeAccountBalance(
   account: FinanceAccountRecord,
@@ -82,16 +82,11 @@ export function advanceRecurringDate(
   if (frequency === 'custom_days') {
     return addDaysToIsoDate(currentDate, Math.max(1, customIntervalDays ?? 1));
   }
-  const [y, m, d] = currentDate.split('-').map(Number);
-  if (!y || !m || !d) return currentDate;
   if (frequency === 'monthly') {
-    const next = new Date(y, m, d);
-    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(
-      next.getDate()
-    ).padStart(2, '0')}`;
+    return addMonthsToIsoDate(currentDate, 1);
   }
   // yearly
-  return `${y + 1}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return addMonthsToIsoDate(currentDate, 12);
 }
 
 export function formatCurrency(amount: number, currency = 'INR'): string {
