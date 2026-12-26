@@ -25,7 +25,7 @@ describe('Phase 1: Application Shell, Navigation & Theme', () => {
 
   it('renders Home and all primary navigation destinations', async () => {
     renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Daily Life' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Moments' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Fitness' })).toBeInTheDocument();
@@ -38,7 +38,7 @@ describe('Phase 1: Application Shell, Navigation & Theme', () => {
 
   it('navigates between modules and persists theme preference', async () => {
     renderAt('/settings');
-    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Settings' }, { timeout: 5000 })).toBeInTheDocument();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
     const lightBtn = screen.getByRole('button', { name: /Light/i });

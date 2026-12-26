@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { ToastProvider } from '@/app/providers/ToastProvider';
 import { AppShell } from '@/app/layout/AppShell';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LoadingState } from '@/components/ui';
 
 const HomePage = lazy(() => import('@/modules/home/HomePage').then((m) => ({ default: m.HomePage })));
@@ -34,20 +35,22 @@ const SettingsPage = lazy(() =>
 export function AppRoutes() {
   return (
     <AppShell>
-      <Suspense fallback={<LoadingState title="Loading view…" />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/daily-life" element={<DailyLifePage />} />
-          <Route path="/moments" element={<MomentsPage />} />
-          <Route path="/fitness" element={<FitnessPage />} />
-          <Route path="/finance" element={<FinancePage />} />
-          <Route path="/goals" element={<GoalsPage />} />
-          <Route path="/timeline" element={<TimelinePage />} />
-          <Route path="/places" element={<PlacesPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<LoadingState title="Loading view…" />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/daily-life" element={<DailyLifePage />} />
+            <Route path="/moments" element={<MomentsPage />} />
+            <Route path="/fitness" element={<FitnessPage />} />
+            <Route path="/finance" element={<FinancePage />} />
+            <Route path="/goals" element={<GoalsPage />} />
+            <Route path="/timeline" element={<TimelinePage />} />
+            <Route path="/places" element={<PlacesPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </AppShell>
   );
 }

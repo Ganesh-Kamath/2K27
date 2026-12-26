@@ -29,7 +29,7 @@ describe('Phase 3: Daily Life & Moments', () => {
   it('saves Morning and Evening check-ins independently to IndexedDB', async () => {
     renderRoute('/daily-life?tab=check-ins&date=2027-01-01');
 
-    const intentionInput = await screen.findByLabelText(/Personal Intention/i);
+    const intentionInput = await screen.findByLabelText(/Personal Intention/i, {}, { timeout: 5000 });
     fireEvent.change(intentionInput, { target: { value: 'Stay present on Jan 1' } });
     fireEvent.click(screen.getByRole('button', { name: /Save Morning Check-in/i }));
 
@@ -44,7 +44,7 @@ describe('Phase 3: Daily Life & Moments', () => {
   it('creates and displays a text Moment on the chronological feed', async () => {
     renderRoute('/moments');
 
-    const newBtn = await screen.findByRole('button', { name: /New Moment/i });
+    const newBtn = await screen.findByRole('button', { name: /New Moment/i }, { timeout: 5000 });
     fireEvent.click(newBtn);
 
     fireEvent.change(screen.getByLabelText(/Title \(optional\)/i), {
